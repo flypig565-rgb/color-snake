@@ -6,22 +6,27 @@
 <meta name="theme-color" content="#10172b">
 <title>彩珠蛇 · 双口版</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10172b;color:#fff;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;touch-action:manipulation}
-#app{height:100dvh;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);max-width:600px;margin:auto}
-header{width:100%;padding:12px 4px 4px;display:flex;justify-content:space-between;align-items:center}
-h1{font-size:23px;margin:0;letter-spacing:3px}.stats{font-size:13px;color:#c4d7f3;text-align:right;line-height:1.7}
-#stage{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070b1b;color:#f5f8ff;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;touch-action:manipulation}
+body{background:radial-gradient(ellipse at 50% 42%,#17244a 0%,#0b1229 48%,#050815 100%)}
+#app{height:100dvh;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);max-width:600px;margin:auto;position:relative}
+header{width:100%;padding:15px 5px 10px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:25px;margin:0;letter-spacing:4px;font-weight:850;background:linear-gradient(100deg,#fff 15%,#9eeaff 55%,#a9a5ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px #5bcfff55)}
+.stats{font-size:12px;color:#b8c9ec;text-align:right;line-height:1.8;background:#ffffff09;border:1px solid #9bcaff24;border-radius:12px;padding:5px 12px;box-shadow:inset 0 1px #ffffff0c}
+#stage{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;border:1px solid #8bcaff20;border-radius:25px;background:linear-gradient(145deg,#ffffff09,#6d8dff05);box-shadow:inset 0 0 35px #719bff0a,0 14px 45px #0003;overflow:hidden}
+#stage:before{content:"";position:absolute;inset:8px;border:1px solid #a9d8ff0b;border-radius:19px;pointer-events:none}
 canvas{width:100%;height:100%;display:block}
-#message{min-height:34px;text-align:center;font-size:13px;color:#dceaff;padding:5px 2px}
-.controls{width:100%;display:flex;gap:12px;padding:8px 0 14px}
-button{border:0;border-radius:18px;color:white;font-size:20px;font-weight:700;flex:1;height:68px;box-shadow:inset 0 2px 0 #ffffff35,0 5px 12px #0005}
-button:active{transform:scale(.97);filter:brightness(1.2)}
-.red{background:#d93648}.green{background:#159b58}.blue{background:#087fae}
-#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#07101bcc;text-align:center;padding:25px}
-.panel{background:#1b2a45;border:1px solid #496080;border-radius:22px;padding:24px;width:min(90%,340px);box-shadow:0 12px 40px #0008}
-.panel h2{font-size:28px;margin:0 0 10px}.panel p{color:#d1def1;line-height:1.6}
-.panel button{height:50px;width:100%;font-size:16px;background:#386fbd}
-small{color:#90a8c8;font-size:11px}
+#message{min-height:38px;text-align:center;font-size:12px;color:#b9d9f6;padding:10px 4px 4px;letter-spacing:.3px}
+.controls{width:100%;display:flex;gap:12px;padding:9px 0 12px}
+button{border:1px solid #ffffff38;border-radius:17px;color:white;font-size:20px;font-weight:800;flex:1;height:66px;box-shadow:inset 0 1px 0 #ffffff65,inset 0 -4px 10px #0002,0 8px 20px #0005;transition:transform .12s,filter .12s;letter-spacing:2px}
+button:active{transform:translateY(2px) scale(.975);filter:brightness(1.2)}
+.red{background:linear-gradient(145deg,#ff7180,#c91f49 75%);text-shadow:0 1px 5px #720d2b}
+.green{background:linear-gradient(145deg,#65f2ad,#07894e 75%);text-shadow:0 1px 5px #07522e}
+.blue{background:linear-gradient(145deg,#56ddff,#0875b7 75%);text-shadow:0 1px 5px #06446c}
+#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#050918d9;backdrop-filter:blur(9px);text-align:center;padding:25px}
+.panel{background:linear-gradient(145deg,#202f58f5,#111c39f5);border:1px solid #8ddcff55;border-radius:24px;padding:26px;width:min(90%,340px);box-shadow:0 0 35px #39baff22,0 18px 55px #000a,inset 0 1px #ffffff20}
+.panel h2{font-size:27px;margin:0 0 10px;color:#e9f8ff;text-shadow:0 0 16px #64cfff66}.panel p{color:#c4d8f4;line-height:1.7}
+.panel button{height:50px;width:100%;font-size:16px;background:linear-gradient(110deg,#258fc4,#6259c8);letter-spacing:1px}
+small{color:#7288b5;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -90,16 +95,16 @@ function update(dt){
  if(!queue.length&&!beads.some(b=>b.original))end(true);
 }
 function draw(){
- if(!W||!H)return;ctx.clearRect(0,0,W,H);ctx.fillStyle='#10172b';ctx.fillRect(0,0,W,H);
+ if(!W||!H)return;ctx.clearRect(0,0,W,H);const bg=ctx.createRadialGradient(cx,cy,8,cx,cy,Math.max(W,H)*.72);bg.addColorStop(0,'#1c2b52');bg.addColorStop(.58,'#101a36');bg.addColorStop(1,'#080d20');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  // 轨道只留入口与出口之间的完整弧线，两处开口都在底部。
  const start=angleAt(0),finish=angleAt(routeLength);
- ctx.beginPath();ctx.arc(cx,cy,R+18,0,TAU);ctx.strokeStyle='#263b5c';ctx.lineWidth=38;ctx.stroke();
- ctx.beginPath();ctx.arc(cx,cy,R,start,finish,dir===-1);ctx.strokeStyle='#c8e9ff';ctx.lineWidth=5;ctx.shadowColor='#74cfff';ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;
- ctx.beginPath();ctx.arc(cx,cy,Math.min(R*.40,76),0,TAU);ctx.fillStyle='#1d2e4b';ctx.fill();ctx.strokeStyle='#58769b';ctx.lineWidth=2;ctx.stroke();
+ ctx.beginPath();ctx.arc(cx,cy,R+18,0,TAU);const rail=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);rail.addColorStop(0,'#344b78');rail.addColorStop(.5,'#172849');rail.addColorStop(1,'#40527d');ctx.strokeStyle=rail;ctx.lineWidth=38;ctx.shadowColor='#557dff';ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;
+ ctx.beginPath();ctx.arc(cx,cy,R,start,finish,dir===-1);const trackGlow=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);trackGlow.addColorStop(0,'#8cf6ff');trackGlow.addColorStop(.5,'#b7c5ff');trackGlow.addColorStop(1,'#75e4ff');ctx.strokeStyle=trackGlow;ctx.lineWidth=5;ctx.shadowColor='#74cfff';ctx.shadowBlur=16;ctx.stroke();ctx.shadowBlur=0;
+ ctx.beginPath();ctx.arc(cx,cy,Math.min(R*.40,76),0,TAU);const core=ctx.createRadialGradient(cx-20,cy-25,4,cx,cy,Math.min(R*.4,76));core.addColorStop(0,'#354b79');core.addColorStop(1,'#101a35');ctx.fillStyle=core;ctx.fill();ctx.strokeStyle='#83b8e766';ctx.lineWidth=2;ctx.shadowColor='#6d9dff';ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;
  ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 19px system-ui';ctx.fillText('主机',cx,cy+7);
  const [ex,ey]=pointAt(0),[ox,oy]=pointAt(routeLength);
- ctx.fillStyle='#35d6a0';ctx.beginPath();ctx.arc(ex,ey,15,0,TAU);ctx.fill();ctx.fillStyle='#10243a';ctx.font='bold 10px system-ui';ctx.fillText('入口',ex,ey+4);
- ctx.fillStyle='#ff647c';ctx.beginPath();ctx.arc(ox,oy,15,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('出口',ox,oy+4);
+ ctx.save();ctx.shadowColor='#39ffc0';ctx.shadowBlur=22;ctx.fillStyle='#35eab0';ctx.beginPath();ctx.arc(ex,ey,15,0,TAU);ctx.fill();ctx.restore();ctx.strokeStyle='#baffea';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ex,ey,18,0,TAU);ctx.stroke();ctx.fillStyle='#10243a';ctx.font='bold 10px system-ui';ctx.fillText('入口',ex,ey+4);
+ ctx.save();ctx.shadowColor='#ff587d';ctx.shadowBlur=22;ctx.fillStyle='#ff547d';ctx.beginPath();ctx.arc(ox,oy,15,0,TAU);ctx.fill();ctx.restore();ctx.strokeStyle='#ffd0df';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ox,oy,18,0,TAU);ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('出口',ox,oy+4);
  // 两个口之间用虚线标出隔离，避免误认为第三个口。
  ctx.save();ctx.setLineDash([3,5]);ctx.strokeStyle='#91a8c8';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R,finish,start,dir===-1);ctx.stroke();ctx.restore();
  for(let i=beads.length-1;i>=0;i--){const b=beads[i],[x,y]=pointAt(b.s);bead(x,y,beadDiameter/2,b.c)}
