@@ -43,7 +43,7 @@ small{color:#7288b5;font-size:10px;letter-spacing:1.5px;text-transform:uppercase
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const colors=['#ff4658','#35d879','#13cfff'],names=['红','绿','蓝'];
 const $=id=>document.getElementById(id),TAU=Math.PI*2;
-const beadDiameter=10,beadGap=2,centerSpacing=beadDiameter+beadGap;
+const beadDiameter=14,beadGap=2,centerSpacing=beadDiameter+beadGap;
 const gateGap=0.48;
 // 两个端口固定在圆环底部左右两侧；每局只随机交换起点和终点身份。
 const portA=Math.PI/2-gateGap/2,portB=Math.PI/2+gateGap/2;
@@ -57,7 +57,18 @@ function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelR
 new ResizeObserver(resize).observe(canvas);
 function angleAt(s){return entryAngle+dir*s}
 function pointAt(s,r=R){const a=angleAt(s);return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]}
-function bead(x,y,r,c){ctx.save();ctx.shadowColor=colors[c];ctx.shadowBlur=r*.75;ctx.fillStyle=colors[c];ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#ffffffb5';ctx.beginPath();ctx.arc(x-r*.28,y-r*.3,r*.25,0,TAU);ctx.fill();ctx.restore()}
+function bead(x,y,r,c){
+ const bright=['#ff263f','#00ed79','#00cfff'];
+ const edge=['#ffd6dc','#caffdf','#c9f5ff'];
+ ctx.save();
+ ctx.shadowColor=bright[c];ctx.shadowBlur=r*1.8;
+ const g=ctx.createRadialGradient(x-r*.35,y-r*.42,r*.08,x,y,r);
+ g.addColorStop(0,'#ffffff');g.addColorStop(.2,edge[c]);g.addColorStop(.58,bright[c]);g.addColorStop(1,['#a90024','#007c43','#005a9d'][c]);
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+ ctx.shadowBlur=0;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.6;ctx.stroke();
+ ctx.fillStyle='#ffffffdd';ctx.beginPath();ctx.ellipse(x-r*.28,y-r*.34,r*.24,r*.15,-.5,0,TAU);ctx.fill();
+ ctx.restore();
+}
 function updateRemain(){$('remain').textContent='剩余原珠：'+(queue.length+beads.filter(b=>b.original).length)}
 function newLevel(){
  const total=10+(level-1)*5,seq=Array.from({length:total},()=>Math.floor(Math.random()*3));
@@ -84,7 +95,7 @@ function update(dt){
  // 发射珠从出口沿轨道反向飞向蛇头。
  for(let i=shots.length-1;i>=0;i--){
   const sh=shots[i];
-  if(beads.length&&Math.abs(sh.s-beads[0].s)<0.085){
+  if(beads.length&&Math.abs(sh.s-beads[0].s)<0.14){
    if(sh.c===beads[0].c){beads.shift();$('message').textContent='同色碰撞：蛇头和发射珠同时消除';}
    else{const oldHead=beads[0];beads.unshift({c:sh.c,s:oldHead.s+spacingAngle,original:false});$('message').textContent='异色碰撞：发射珠成为新蛇头，蛇身跟随延长';}
    shots.splice(i,1);
@@ -98,8 +109,8 @@ function draw(){
  if(!W||!H)return;ctx.clearRect(0,0,W,H);const bg=ctx.createRadialGradient(cx,cy,8,cx,cy,Math.max(W,H)*.72);bg.addColorStop(0,'#1c2b52');bg.addColorStop(.58,'#101a36');bg.addColorStop(1,'#080d20');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  // 轨道只留入口与出口之间的完整弧线，两处开口都在底部。
  const start=angleAt(0),finish=angleAt(routeLength);
- ctx.beginPath();ctx.arc(cx,cy,R+18,0,TAU);const rail=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);rail.addColorStop(0,'#344b78');rail.addColorStop(.5,'#172849');rail.addColorStop(1,'#40527d');ctx.strokeStyle=rail;ctx.lineWidth=38;ctx.shadowColor='#557dff';ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;
- ctx.beginPath();ctx.arc(cx,cy,R,start,finish,dir===-1);const trackGlow=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);trackGlow.addColorStop(0,'#8cf6ff');trackGlow.addColorStop(.5,'#b7c5ff');trackGlow.addColorStop(1,'#75e4ff');ctx.strokeStyle=trackGlow;ctx.lineWidth=5;ctx.shadowColor='#74cfff';ctx.shadowBlur=16;ctx.stroke();ctx.shadowBlur=0;
+ ctx.beginPath();ctx.arc(cx,cy,R+18,0,TAU);const rail=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);rail.addColorStop(0,'#17243a');rail.addColorStop(.5,'#0b1428');rail.addColorStop(1,'#1b2942');ctx.strokeStyle=rail;ctx.lineWidth=40;ctx.shadowColor='#263f70';ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;
+ ctx.beginPath();ctx.arc(cx,cy,R,start,finish,dir===-1);const trackGlow=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);trackGlow.addColorStop(0,'#8cf6ff');trackGlow.addColorStop(.5,'#b7c5ff');trackGlow.addColorStop(1,'#75e4ff');ctx.strokeStyle=trackGlow;ctx.lineWidth=3;ctx.shadowColor='#5279ad';ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
  ctx.beginPath();ctx.arc(cx,cy,Math.min(R*.40,76),0,TAU);const core=ctx.createRadialGradient(cx-20,cy-25,4,cx,cy,Math.min(R*.4,76));core.addColorStop(0,'#354b79');core.addColorStop(1,'#101a35');ctx.fillStyle=core;ctx.fill();ctx.strokeStyle='#83b8e766';ctx.lineWidth=2;ctx.shadowColor='#6d9dff';ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;
  ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 19px system-ui';ctx.fillText('主机',cx,cy+7);
  const [ex,ey]=pointAt(0),[ox,oy]=pointAt(routeLength);
