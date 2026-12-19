@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10172b">
+<title>彩珠蛇</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10172b;color:#fff;font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif;touch-action:manipulation}
+#app{height:100dvh;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);max-width:600px;margin:auto}
+header{width:100%;padding:12px 4px 4px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:23px;margin:0;letter-spacing:3px}.stats{font-size:13px;color:#c4d7f3;text-align:right;line-height:1.7}
+#stage{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+canvas{width:100%;height:100%;display:block}
+#message{min-height:32px;text-align:center;font-size:14px;color:#dceaff;padding:3px}
+.controls{width:100%;display:flex;gap:12px;padding:8px 0 14px}
+button{border:0;border-radius:18px;color:white;font-size:20px;font-weight:700;flex:1;height:72px;box-shadow:inset 0 2px 0 #ffffff35,0 5px 12px #0005}
+button:active{transform:scale(.97);filter:brightness(1.2)}
+.red{background:#d93648}.green{background:#159b58}.blue{background:#286bd6}
+#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#07101bcc;text-align:center;padding:25px}
+.panel{background:#1b2a45;border:1px solid #496080;border-radius:22px;padding:24px;width:min(90%,340px);box-shadow:0 12px 40px #0008}
+.panel h2{font-size:28px;margin:0 0 10px}.panel p{color:#d1def1;line-height:1.6}
+.panel button{height:50px;width:100%;font-size:16px;background:#386fbd}
+small{color:#90a8c8;font-size:11px}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>彩珠蛇</h1><div class="stats"><div id="level">第 1 关</div><div id="remain">剩余原珠：10</div></div></header>
+<div id="stage"><canvas id="game"></canvas><div id="overlay"><div class="panel"><h2 id="resultTitle">本关胜利</h2><p id="resultText"></p><button id="next">继续</button></div></div></div>
+<div id="message">点击红、绿、蓝按钮发射彩珠</div>
+<div class="controls"><button class="red" data-color="0">红</button><button class="green" data-color="1">绿</button><button class="blue" data-color="2">蓝</button></div>
+<small>手机浏览器试玩版 · 原型 V1.0</small>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const colors=['#ff4658','#35d879','#398cff'], names=['红','绿','蓝'];
+const $=id=>document.getElementById(id);
+let W=0,H=0,cx=0,cy=0,R=0, beads=[],shots=[],hidden=[],level=1,dir=-1,clock=0,last=0,run=true,won=false,lost=false,cool=0,flash=0;
+const TAU=Math.PI*2, fireAngle=-Math.PI/2, entryBaseAngle=Math.PI/2-.24, gateGap=.48, spacing=.115, revealEvery=.45, beadSpeed=.34, shotSpeed=1.35;
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);W=r.width;H=r.height;cx=W/2;cy=H/2;R=Math.min(W*.34,H*.31);draw()}
+new ResizeObserver(resize).observe(canvas);
+function wrap(a){return (a%TAU+TAU)%TAU}
+function deltaAngle(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b))}
+function point(a,r=R){return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]}
+function newLevel(){let total=10+(level-1)*5;beads=[];shots=[];hidden=[];clock=0;cool=0;dir=Math.random()<.5?-1:1;let seq=Array.from({length:total},()=>Math.floor(Math.random()*3));let entry=wrap(entryBaseAngle);let initial=Math.min(5,total);let route=TAU-gateGap;for(let k=0;k<initial;k++){let a=wrap(entry+dir*route*k/(initial-1));beads.push({c:seq[k],a,prev:a,original:true});}beads.reverse();hidden=seq.slice(initial);run=true;won=lost=false;$('level').textContent=`第 ${level} 关 · 速度 ${level}`;$('message').textContent=`起点和终点都在6点附近，彼此分开 · 开局 ${initial} 颗`; $('overlay').style.display='none';updateRemain()}
+function updateRemain(){$('remain').textContent=`剩余原珠：${beads.filter(b=>b.original).length+hidden.length}`}
+function fire(c){if(!run||cool>0)return;shots.push({c,a:fireAngle});cool=.24;$('message').textContent=`发射${names[c]}珠`}
+document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();fire(+b.dataset.color)}));
+function end(win){run=false;won=win;lost=!win;$('resultTitle').textContent=win?'本关胜利！':'游戏失败';$('resultText').textContent=win?'所有原始珠子都已消除。':'珠子触碰到主机危险区域。';$('next').textContent=win?'下一关':'重新开始';$('overlay').style.display='flex';}
+$('next').onclick=()=>{if(won)level++;else level=1;newLevel()};
+function update(dt){if(!run)return;cool=Math.max(0,cool-dt);let speed=beadSpeed*(1+(level-1)*.055);
+for(const b of beads){b.prev=b.a;b.a=wrap(b.a+dir*speed*dt);}
+if(hidden.length){clock+=dt;if(clock>=revealEvery){clock-=revealEvery;let a=wrap(entryBaseAngle);beads.push({c:hidden.shift(),a,prev:a,original:true});}}
+for(const s of shots){s.prev=s.a;s.a=wrap(s.a-dir*shotSpeed*dt);}
+// 掃掠式碰撞：检查本帧内相对角度的最小距离，避免高速运动时穿透漏判。
+if(beads.length){let head=beads[0];for(let i=shots.length-1;i>=0;i--){let sh=shots[i];let rel0=deltaAngle(sh.prev,head.prev),rel1=deltaAngle(sh.a,head.a);let change=deltaAngle(rel1,rel0);let t=change===0?0:Math.max(0,Math.min(1,-rel0/change));let closest=rel0+change*t;if(Math.abs(closest)<.085){
+if(sh.c===head.c){beads.shift();shots.splice(i,1);$('message').textContent='同色碰撞：发射珠与蛇头同时消失';}
+else{beads.unshift({c:sh.c,a:sh.a,prev:sh.a,original:false});shots.splice(i,1);$('message').textContent='异色碰撞：新珠成为蛇头';}
+break;
+}}}
+updateRemain();
+// 蛇头接近主机危险区即失败；危险区在发射口附近。
+for(const b of beads){if(Math.abs(deltaAngle(b.a,wrap(entryBaseAngle-dir*gateGap)))<.035){end(false);break;}}
+if(beads.length===0&&hidden.length===0)end(true);
+}
+function bead(x,y,r,c){ctx.save();ctx.shadowColor=colors[c];ctx.shadowBlur=r*.9;ctx.fillStyle=colors[c];ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#ffffffa8';ctx.beginPath();ctx.arc(x-r*.28,y-r*.3,r*.27,0,TAU);ctx.fill();ctx.restore()}
+function draw(){if(!W||!H)return;ctx.clearRect(0,0,W,H);ctx.fillStyle='#10172b';ctx.fillRect(0,0,W,H);
+ctx.beginPath();ctx.arc(cx,cy,R+22,0,TAU);ctx.strokeStyle='#263b5c';ctx.lineWidth=40;ctx.stroke();
+ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.strokeStyle='#c8e9ff';ctx.lineWidth=5;ctx.shadowColor='#74cfff';ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0;
+ctx.beginPath();ctx.arc(cx,cy,Math.min(R*.42,76),0,TAU);ctx.fillStyle='#1d2e4b';ctx.fill();ctx.strokeStyle='#58769b';ctx.lineWidth=2;ctx.stroke();
+ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 19px system-ui';ctx.fillText('主机',cx,cy+7);
+let [ex,ey]=point(entryBaseAngle);ctx.beginPath();ctx.arc(ex,ey,18,0,TAU);ctx.fillStyle='#35d6a0';ctx.fill();ctx.fillStyle='#10243a';ctx.font='bold 10px system-ui';ctx.fillText('入口',ex,ey+4);let exitAngle=wrap(entryBaseAngle-dir*gateGap);let [ox,oy]=point(exitAngle);ctx.beginPath();ctx.arc(ox,oy,18,0,TAU);ctx.fillStyle='#ff647c';ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 10px system-ui';ctx.fillText('出口',ox,oy+4);let [fx,fy]=point(fireAngle);ctx.beginPath();ctx.arc(fx,fy,22,0,TAU);ctx.fillStyle='#ffd36a';ctx.fill();ctx.beginPath();ctx.arc(fx,fy,16,0,TAU);ctx.fillStyle='#243653';ctx.fill();ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.fillText('发射口',fx,fy+38);
+for(const b of beads){let [x,y]=point(b.a);bead(x,y,Math.max(9,Math.min(15,R*.055)),b.c)}
+for(const s of shots){let [x,y]=point(s.a);bead(x,y,11,s.c)}
+// 方向提示
+ctx.fillStyle='#a8c1e2';ctx.font='12px system-ui';ctx.fillText(dir===1?'顺时针':'逆时针',cx,cy+R+52);
+}
+function frame(t){let dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);draw();requestAnimationFrame(frame)}
+newLevel();resize();requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
