@@ -39,7 +39,12 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const colors=['#ff4658','#35d879','#13cfff'],names=['红','绿','蓝'];
 const $=id=>document.getElementById(id),TAU=Math.PI*2;
 const beadDiameter=10,beadGap=2,centerSpacing=beadDiameter+beadGap;
-const gateGap=0.48;\n// 两个端口固定在圆环底部左右两侧；每局只随机交换起点和终点身份。\nconst portA=Math.PI/2-gateGap/2,portB=Math.PI/2+gateGap/2;\nlet entryIsA=Math.random()<0.5;\nlet entryAngle=entryIsA?portA:portB;\nlet dir=entryIsA?-1:1;
+const gateGap=0.48;
+// 两个端口固定在圆环底部左右两侧；每局只随机交换起点和终点身份。
+const portA=Math.PI/2-gateGap/2,portB=Math.PI/2+gateGap/2;
+let entryIsA=Math.random()<0.5;
+let entryAngle=entryIsA?portA:portB;
+let dir=entryIsA?-1:1;
 const routeLength=TAU-gateGap,spacingAngle=centerSpacing/100;
 let W=0,H=0,cx=0,cy=0,R=0,beads=[],shots=[],queue=[],level=1,feedClock=0,last=0,run=true,cool=0;
 let entryS=0,exitS=routeLength;
