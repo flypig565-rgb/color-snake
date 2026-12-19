@@ -39,7 +39,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const colors=['#ff4658','#35d879','#398cff'],names=['红','绿','蓝'];
 const $=id=>document.getElementById(id),TAU=Math.PI*2;
 const beadDiameter=10,beadGap=2,centerSpacing=beadDiameter+beadGap;
-const entryAngle=Math.PI/2+0.24,gateGap=0.48,dir=-1;
+let entryAngle=Math.random()*TAU,dir=Math.random()<0.5?-1:1;const gateGap=0.48;
 const routeLength=TAU-gateGap,spacingAngle=centerSpacing/100;
 let W=0,H=0,cx=0,cy=0,R=0,beads=[],shots=[],queue=[],level=1,feedClock=0,last=0,run=true,cool=0;
 let entryS=0,exitS=routeLength;
@@ -60,7 +60,7 @@ function newLevel(){
 function fire(c){if(!run||cool>0)return;shots.push({c,s:exitS});cool=.22;$('message').textContent='发射'+names[c]+'珠';}
 document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();fire(Number(b.dataset.color))}));
 function end(win){run=false;$('resultTitle').textContent=win?'本关胜利！':'游戏失败';$('resultText').textContent=win?'所有原始彩珠都已消除。':'蛇头已经抵达出口。';$('next').textContent=win?'下一关':'重新开始';$('overlay').style.display='flex'}
-$('next').onclick=()=>{if(run)return;if($('resultTitle').textContent.includes('胜利'))level++;else level=1;newLevel()};
+$('next').onclick=()=>{if(run)return;if($('resultTitle').textContent.includes('胜利')){level++;let nextAngle;do{nextAngle=Math.random()*TAU}while(Math.abs(Math.atan2(Math.sin(nextAngle-entryAngle),Math.cos(nextAngle-entryAngle)))<Math.PI/4);entryAngle=nextAngle;dir=Math.random()<0.5?-1:1;}else level=1;newLevel()};
 function update(dt){
  if(!run)return;
  cool=Math.max(0,cool-dt);
@@ -89,7 +89,7 @@ function draw(){
  // 轨道只留入口与出口之间的完整弧线，两处开口都在底部。
  const start=angleAt(0),finish=angleAt(routeLength);
  ctx.beginPath();ctx.arc(cx,cy,R+18,0,TAU);ctx.strokeStyle='#263b5c';ctx.lineWidth=38;ctx.stroke();
- ctx.beginPath();ctx.arc(cx,cy,R,start,finish,dir===1);ctx.strokeStyle='#c8e9ff';ctx.lineWidth=5;ctx.shadowColor='#74cfff';ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;
+ ctx.beginPath();ctx.arc(cx,cy,R,start,finish,dir===-1);ctx.strokeStyle='#c8e9ff';ctx.lineWidth=5;ctx.shadowColor='#74cfff';ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;
  ctx.beginPath();ctx.arc(cx,cy,Math.min(R*.40,76),0,TAU);ctx.fillStyle='#1d2e4b';ctx.fill();ctx.strokeStyle='#58769b';ctx.lineWidth=2;ctx.stroke();
  ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 19px system-ui';ctx.fillText('主机',cx,cy+7);
  const [ex,ey]=pointAt(0),[ox,oy]=pointAt(routeLength);
